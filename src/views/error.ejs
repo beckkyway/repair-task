@@ -1,0 +1,14 @@
+<%
+const body = `
+  <div style="max-width:500px;margin:4rem auto;text-align:center">
+    <div class="card">
+      <h1 style="color:#dc2626;margin-bottom:1rem">${title}</h1>
+      <p>${message}</p>
+      <div style="margin-top:1.5rem">
+        <a href="/" class="btn btn-primary">На главную</a>
+      </div>
+    </div>
+  </div>
+`;
+%>
+<%- include('./layout/base', { title, user: locals.user || null, body }) %>

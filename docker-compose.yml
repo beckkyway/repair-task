@@ -1,0 +1,16 @@
+services:
+  app:
+    build: .
+    ports:
+      - "8000:8000"
+    volumes:
+      - sqlite_data:/app/data
+    environment:
+      NODE_ENV: production
+      PORT: 8000
+      SESSION_SECRET: change-me-in-production-please
+      DB_PATH: /app/data/repair.db
+    restart: unless-stopped
+
+volumes:
+  sqlite_data:

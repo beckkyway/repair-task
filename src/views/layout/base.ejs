@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %> — Ремонтная служба</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: system-ui, -apple-system, sans-serif; background: #f5f5f5; color: #333; line-height: 1.5; }
+    a { color: #2563eb; text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    /* Nav */
+    nav { background: #1e3a5f; color: #fff; padding: 0 1.5rem; display: flex; align-items: center; gap: 1.5rem; height: 52px; }
+    nav .brand { font-weight: 700; font-size: 1.1rem; color: #fff; }
+    nav .spacer { flex: 1; }
+    nav a { color: #cbd5e1; font-size: 0.9rem; }
+    nav a:hover { color: #fff; text-decoration: none; }
+    nav .user-info { font-size: 0.85rem; color: #94a3b8; }
+    nav form { display: inline; }
+    nav button { background: none; border: none; color: #cbd5e1; cursor: pointer; font-size: 0.9rem; padding: 0; }
+    nav button:hover { color: #fff; }
+
+    /* Layout */
+    .container { max-width: 1100px; margin: 0 auto; padding: 1.5rem 1rem; }
+    h1 { font-size: 1.5rem; margin-bottom: 1.25rem; color: #1e3a5f; }
+    h2 { font-size: 1.2rem; margin-bottom: 1rem; }
+
+    /* Flash */
+    .flash { padding: 0.75rem 1rem; border-radius: 6px; margin-bottom: 1rem; font-size: 0.9rem; }
+    .flash.success { background: #d1fae5; color: #065f46; border: 1px solid #6ee7b7; }
+    .flash.error   { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
+    .flash.info    { background: #dbeafe; color: #1e40af; border: 1px solid #93c5fd; }
+
+    /* Cards & Tables */
+    .card { background: #fff; border-radius: 8px; padding: 1.25rem; box-shadow: 0 1px 3px rgba(0,0,0,.08); margin-bottom: 1rem; }
+    table { width: 100%; border-collapse: collapse; background: #fff; border-radius: 8px; overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+    th { background: #f1f5f9; text-align: left; padding: 0.75rem 1rem; font-size: 0.85rem; color: #64748b; font-weight: 600; border-bottom: 1px solid #e2e8f0; }
+    td { padding: 0.75rem 1rem; border-bottom: 1px solid #f1f5f9; font-size: 0.9rem; vertical-align: top; }
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: #f8fafc; }
+
+    /* Badges */
+    .badge { display: inline-block; padding: 0.2rem 0.6rem; border-radius: 99px; font-size: 0.78rem; font-weight: 600; }
+    .badge-new         { background: #dbeafe; color: #1d4ed8; }
+    .badge-assigned    { background: #fef9c3; color: #854d0e; }
+    .badge-in_progress { background: #ffedd5; color: #9a3412; }
+    .badge-done        { background: #dcfce7; color: #166534; }
+    .badge-canceled    { background: #f1f5f9; color: #64748b; }
+
+    /* Forms */
+    .form-group { margin-bottom: 1rem; }
+    label { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 0.3rem; color: #374151; }
+    input[type=text], input[type=email], input[type=password], textarea, select {
+      width: 100%; padding: 0.5rem 0.75rem; border: 1px solid #d1d5db; border-radius: 6px;
+      font-size: 0.95rem; font-family: inherit; background: #fff; transition: border-color .15s;
+    }
+    input:focus, textarea:focus, select:focus { outline: none; border-color: #2563eb; box-shadow: 0 0 0 3px rgba(37,99,235,.15); }
+    textarea { resize: vertical; min-height: 90px; }
+
+    /* Buttons */
+    .btn { display: inline-block; padding: 0.45rem 1rem; border-radius: 6px; font-size: 0.9rem; font-weight: 500; cursor: pointer; border: none; text-align: center; transition: filter .15s; }
+    .btn:hover { filter: brightness(0.92); text-decoration: none; }
+    .btn-primary  { background: #2563eb; color: #fff; }
+    .btn-success  { background: #16a34a; color: #fff; }
+    .btn-danger   { background: #dc2626; color: #fff; }
+    .btn-warning  { background: #d97706; color: #fff; }
+    .btn-sm { padding: 0.3rem 0.7rem; font-size: 0.82rem; }
+
+    /* Filter bar */
+    .filter-bar { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 1rem; align-items: center; }
+    .filter-bar select, .filter-bar input { width: auto; }
+
+    /* Inline form */
+    .inline-form { display: inline; }
+    .inline-form select { width: auto; display: inline-block; padding: 0.3rem 0.5rem; font-size: 0.82rem; }
+
+    .text-muted { color: #94a3b8; font-size: 0.85rem; }
+    .empty-state { text-align: center; padding: 3rem; color: #94a3b8; }
+  </style>
+</head>
+<body>
+
+<nav>
+  <span class="brand">Ремонтная служба</span>
+  <% if (locals.user && user) { %>
+    <% if (user.role === 'dispatcher') { %>
+      <a href="/dispatcher">Все заявки</a>
+    <% } else { %>
+      <a href="/master">Мои заявки</a>
+    <% } %>
+    <a href="/requests/new">Новая заявка</a>
+    <span class="spacer"></span>
+    <span class="user-info"><%= user.name %> (<%= user.role === 'dispatcher' ? 'диспетчер' : 'мастер' %>)</span>
+    <form action="/logout" method="POST" class="inline-form" style="margin-left:1rem">
+      <button type="submit">Выйти</button>
+    </form>
+  <% } else { %>
+    <span class="spacer"></span>
+    <a href="/login">Войти</a>
+  <% } %>
+</nav>
+
+<div class="container">
+  <%- body %>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,58 @@
+<%
+const statusLabels = {
+  new: 'Новая',
+  assigned: 'Назначена',
+  in_progress: 'В работе',
+  done: 'Выполнена',
+  canceled: 'Отменена',
+};
+
+const rows = requests.map(r => {
+  let actions = '';
+  if (r.status === 'assigned') {
+    actions = `
+      <form action="/master/requests/${r.id}/take" method="POST" class="inline-form">
+        <button type="submit" class="btn btn-warning btn-sm">Взять в работу</button>
+      </form>`;
+  } else if (r.status === 'in_progress') {
+    actions = `
+      <form action="/master/requests/${r.id}/complete" method="POST" class="inline-form">
+        <button type="submit" class="btn btn-success btn-sm">Завершить</button>
+      </form>`;
+  }
+
+  return `
+    <tr>
+      <td>#${r.id}</td>
+      <td>${r.clientName}<br><span class="text-muted">${r.phone}</span></td>
+      <td>${r.address}</td>
+      <td style="max-width:260px">${r.problemText}</td>
+      <td><span class="badge badge-${r.status}">${statusLabels[r.status] || r.status}</span></td>
+      <td>${r.createdAt.slice(0,16).replace('T',' ')}</td>
+      <td>${actions || '<span class="text-muted">—</span>'}</td>
+    </tr>`;
+}).join('');
+
+const body = `
+  <h1>Мои заявки</h1>
+  ${flash.map(f => `<div class="flash ${f.type}">${f.text}</div>`).join('')}
+
+  ${requests.length === 0 ? `
+    <div class="empty-state">
+      <p>У вас нет назначенных заявок</p>
+      <p class="text-muted" style="margin-top:.5rem">Дождитесь, пока диспетчер назначит вам заявку</p>
+    </div>` : `
+  <div style="overflow-x:auto">
+    <table>
+      <thead>
+        <tr>
+          <th>№</th><th>Клиент</th><th>Адрес</th><th>Проблема</th>
+          <th>Статус</th><th>Создана</th><th>Действия</th>
+        </tr>
+      </thead>
+      <tbody>${rows}</tbody>
+    </table>
+  </div>`}
+`;
+%>
+<%- include('../layout/base', { title, user, body }) %>

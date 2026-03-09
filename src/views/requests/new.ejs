@@ -1,0 +1,30 @@
+<%
+  const body = `
+  <div style="max-width:600px;margin:0 auto">
+    <h1>Подать заявку на ремонт</h1>
+    ${flash.map(f => `<div class="flash ${f.type}">${f.text}</div>`).join('')}
+    <div class="card">
+      <form action="/requests" method="POST">
+        <div class="form-group">
+          <label for="clientName">Ваше имя *</label>
+          <input type="text" id="clientName" name="clientName" placeholder="Иван Иванов" required>
+        </div>
+        <div class="form-group">
+          <label for="phone">Телефон *</label>
+          <input type="text" id="phone" name="phone" placeholder="+7 (900) 000-00-00" required>
+        </div>
+        <div class="form-group">
+          <label for="address">Адрес *</label>
+          <input type="text" id="address" name="address" placeholder="ул. Примерная, д. 1, кв. 1" required>
+        </div>
+        <div class="form-group">
+          <label for="problemText">Описание проблемы *</label>
+          <textarea id="problemText" name="problemText" placeholder="Опишите, что сломалось и когда это произошло..." required></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary">Отправить заявку</button>
+      </form>
+    </div>
+  </div>
+`;
+%>
+<%- include('../layout/base', { title, user, body }) %>
